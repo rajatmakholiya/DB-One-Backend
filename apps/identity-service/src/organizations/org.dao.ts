@@ -1,22 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { Organization } from '@prisma/client';
-import { PrismaService } from '../auth/common/prisma.service';
+import { Organization, Prisma } from '@prisma/client';
+import { PrismaService } from 'common';
 
 @Injectable()
 export class OrgDao {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(
-    data: PrismaService['organization']['create']['arguments']['data'],
-  ): Promise<Organization> {
+  create(data: Prisma.OrganizationUncheckedCreateInput): Promise<Organization> {
     return this.prisma.organization.create({ data });
   }
 
-  async findById(id: string): Promise<Organization | null> {
+  findById(id: string): Promise<Organization | null> {
     return this.prisma.organization.findUnique({ where: { id } });
   }
 
-  async update(id: string, data: Partial<Organization>): Promise<Organization> {
+  update(
+    id: string,
+    data: Prisma.OrganizationUpdateInput,
+  ): Promise<Organization> {
     return this.prisma.organization.update({ where: { id }, data });
   }
 }

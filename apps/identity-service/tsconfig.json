@@ -24,5 +24,6 @@
     "paths": {
       "@prisma/client": ["generated/prisma"]
     }
-  }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }

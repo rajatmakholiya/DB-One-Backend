@@ -1,20 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
 import { Prisma, User } from '@prisma/client';
+import { PrismaService } from 'common';
 
 @Injectable()
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findByPhone(phone: string): Promise<User | null> {
+  findByPhone(phone: string): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { phone } });
   }
 
-  async upsertByPhone(
-    phone: string,
-    role: string,
-    tenantId: string,
-  ): Promise<User> {
+  upsertByPhone(phone: string, role: string, tenantId: string): Promise<User> {
     return this.prisma.user.upsert({
       where: { phone },
       update: {},
@@ -22,11 +18,11 @@ export class UserRepository {
     });
   }
 
-  async findById(id: string): Promise<User | null> {
+  findById(id: string): Promise<User | null> {
     return this.prisma.user.findUnique({ where: { id } });
   }
 
-  async updateProfile(
+  updateProfile(
     id: string,
     data: { name: string; email: string },
   ): Promise<User> {
@@ -36,7 +32,7 @@ export class UserRepository {
     });
   }
 
-  async findDetailedById(id: string): Promise<UserWithRelations | null> {
+  findDetailedById(id: string): Promise<UserWithRelations | null> {
     return this.prisma.user.findUnique({
       where: { id },
       include: {

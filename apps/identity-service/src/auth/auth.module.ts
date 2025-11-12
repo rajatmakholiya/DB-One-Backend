@@ -7,8 +7,7 @@ import { UserRepository } from './users/user.repository';
 import { AddressRepository } from './users/address.repository';
 import { UserAddressesService } from './users/user-addresses.service';
 import { UserAddressesController } from './users/user-addresses.controller';
-import { CommonModule } from './common/common.module';
-import { JwtTokenModule } from './common/jwt.module';
+import { CommonModule, JwtTokenModule } from 'common';
 
 @Module({
   imports: [PassportModule, JwtTokenModule, CommonModule],

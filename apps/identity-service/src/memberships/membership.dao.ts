@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../auth/common/prisma.service';
+import { PrismaService } from 'common';
 import { IdentityMembership, Prisma } from '@prisma/client';
 
 @Injectable()
 export class MembershipDao {
   constructor(private readonly prisma: PrismaService) {}
 
-  async addMembership(
+  addMembership(
     data: Prisma.IdentityMembershipUncheckedCreateInput,
   ): Promise<IdentityMembership> {
     return this.prisma.identityMembership.create({ data });
   }
 
-  async findMembership(
+  findMembership(
     userId: string,
     orgId: string,
   ): Promise<IdentityMembership | null> {
@@ -21,7 +21,7 @@ export class MembershipDao {
     });
   }
 
-  async updateMembership(
+  updateMembership(
     id: string,
     data: Partial<IdentityMembership>,
   ): Promise<IdentityMembership> {
@@ -31,11 +31,11 @@ export class MembershipDao {
     });
   }
 
-  async removeMembership(id: string): Promise<IdentityMembership> {
+  removeMembership(id: string): Promise<IdentityMembership> {
     return this.prisma.identityMembership.delete({ where: { id } });
   }
 
-  async listByUser(userId: string): Promise<IdentityMembership[]> {
+  listByUser(userId: string): Promise<IdentityMembership[]> {
     return this.prisma.identityMembership.findMany({
       where: { userId },
       include: { organization: true, role: true },

@@ -3,10 +3,8 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtTokenService } from './common/jwt.service';
 import { UserRepository, UserWithRelations } from './users/user.repository';
 import { UserBO } from './users/user.bo';
-import { RedisService } from './common/redis.service';
 import { CompleteProfileDto } from './dto/complete-profile.dto';
 import {
   AddressSummary,
@@ -15,6 +13,7 @@ import {
   RoleSummary,
   UserProfileDto,
 } from './dto/user-profile.dto';
+import { AppLoggerService, JwtTokenService, RedisService } from 'common';
 
 @Injectable()
 export class AuthService {
@@ -22,12 +21,20 @@ export class AuthService {
     private readonly jwtTokenService: JwtTokenService,
     private readonly userRepo: UserRepository,
     private readonly redisService: RedisService,
+    private readonly logger: AppLoggerService,
   ) {}
 
   async sendOtp(dto: { phone: string }): Promise<{ message: string }> {
+    this.logger.log('Generating OTP for user', {
+      context: AuthService.name,
+      phone: dto.phone,
+    });
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    console.log(otp);
     await this.redisService.set(`otp:${dto.phone}`, otp, 300);
+    this.logger.log('OTP cached for phone', {
+      context: AuthService.name,
+      phone: dto.phone,
+    });
     return { message: 'OTP sent successfully' };
   }
 
@@ -38,9 +45,18 @@ export class AuthService {
   }): Promise<any> {
     const cacheKey = `otp:${dto.phone}`;
     const cachedOtp = await this.redisService.get(cacheKey);
-    if (cachedOtp !== dto.otp) throw new UnauthorizedException('Invalid OTP');
-    console.log(cachedOtp);
+    if (cachedOtp !== dto.otp) {
+      this.logger.warn('OTP verification failed', {
+        context: AuthService.name,
+        phone: dto.phone,
+      });
+      throw new UnauthorizedException('Invalid OTP');
+    }
     await this.redisService.del(cacheKey);
+    this.logger.log('OTP verified successfully', {
+      context: AuthService.name,
+      phone: dto.phone,
+    });
     const user = await this.userRepo.upsertByPhone(
       dto.phone,
       dto.role,
@@ -57,11 +73,19 @@ export class AuthService {
     const accessToken = await this.jwtTokenService.signAccess(payload);
     const refreshToken = await this.jwtTokenService.signRefresh(payload);
 
+    this.logger.log('Issued tokens after OTP verification', {
+      context: AuthService.name,
+      userId: userBO.id,
+    });
+
     return { user: userBO, accessToken, refreshToken };
   }
 
   async refreshToken(token: string): Promise<any> {
     try {
+      this.logger.log('Refreshing tokens using refresh token', {
+        context: AuthService.name,
+      });
       const payload = (await this.jwtTokenService.verifyRefresh(token)) as {
         sub: string;
         tenantId?: string;
@@ -82,7 +106,11 @@ export class AuthService {
         accessToken: await this.jwtTokenService.signAccess(newPayload),
         refreshToken: await this.jwtTokenService.signRefresh(newPayload),
       };
-    } catch {
+    } catch (error) {
+      this.logger.warn('Failed to refresh token', {
+        context: AuthService.name,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
@@ -91,15 +119,31 @@ export class AuthService {
     userId: string,
     dto: CompleteProfileDto,
   ): Promise<UserBO> {
+    this.logger.log('Completing profile for user', {
+      context: AuthService.name,
+      userId,
+    });
     const user = await this.userRepo.updateProfile(userId, dto);
     return new UserBO(user);
   }
 
   async getUserProfile(userId: string): Promise<UserProfileDto> {
+    this.logger.log('Fetching user profile', {
+      context: AuthService.name,
+      userId,
+    });
     const user = await this.userRepo.findDetailedById(userId);
     if (!user) throw new NotFoundException('User not found');
 
-    return this.mapUserToProfile(user);
+    const profile = this.mapUserToProfile(user);
+    this.logger.log('User profile fetched', {
+      context: AuthService.name,
+      userId,
+      addresses: profile.addresses.length,
+      memberships: profile.memberships.length,
+      roles: profile.roles.length,
+    });
+    return profile;
   }
 
   private mapUserToProfile(user: UserWithRelations): UserProfileDto {

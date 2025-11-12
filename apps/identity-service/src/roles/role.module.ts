@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { RoleService } from './role.service';
 import { RoleController } from './role.controller';
 import { RoleDao } from './role.dao';
-import { CommonModule } from '../auth/common/common.module';
+import { CommonModule } from 'common';
 
 @Module({
   imports: [CommonModule], // ✅ to use PrismaService, JwtService etc.

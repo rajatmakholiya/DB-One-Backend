@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('v1');
@@ -13,4 +13,7 @@ async function bootstrap() {
 
   console.log(`🚀 Identity Service is running on: http://localhost:${port}/v1`);
 }
-bootstrap();
+bootstrap().catch((error) => {
+  console.error('Failed to bootstrap the Identity Service', error);
+  process.exitCode = 1;
+});

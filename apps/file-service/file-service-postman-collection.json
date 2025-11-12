@@ -1,0 +1,120 @@
+{
+  "info": {
+    "name": "File Service (Dual Policy + Upload Support)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Presigned URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ownerType\": \"USER\",\n  \"ownerId\": \"{{userId}}\",\n  \"category\": \"PROFILE\",\n  \"mimeType\": \"image/png\",\n  \"fileName\": \"profile.png\",\n  \"size\": 1048576,\n  \"visibility\": \"public\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3002/v1/files/presign",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3002",
+          "path": ["v1", "files", "presign"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Direct File Upload (multipart/form-data)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "multipart/form-data" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "file", "type": "file", "src": [] }]
+        },
+        "url": {
+          "raw": "http://localhost:3002/v1/files/upload",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3002",
+          "path": ["v1", "files", "upload"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Complete Upload",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"{{fileUrl}}\",\n  \"meta\": {\n    \"originalName\": \"profile.png\",\n    \"uploadedBy\": \"{{userId}}\"\n  }\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3002/v1/files/{{fileId}}/complete",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3002",
+          "path": ["v1", "files", "{{fileId}}", "complete"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Files (filter by owner + visibility)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": {
+          "raw": "http://localhost:3002/v1/files?ownerType=USER&ownerId={{userId}}&visibility=public",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3002",
+          "path": ["v1", "files"],
+          "query": [
+            { "key": "ownerType", "value": "USER" },
+            { "key": "ownerId", "value": "{{userId}}" },
+            { "key": "visibility", "value": "public" }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete File",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+        ],
+        "url": {
+          "raw": "http://localhost:3002/v1/files/{{fileId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3002",
+          "path": ["v1", "files", "{{fileId}}"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "accessToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "fileId", "value": "" },
+    { "key": "s3Key", "value": "" },
+    { "key": "fileUrl", "value": "" }
+  ]
+}
